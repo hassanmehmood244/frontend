@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Collapsible Sidebar</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* General Reset & Typography */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            display: flex;
+            min-height: 100vh;
+            background-color: #ecf0f1; /* Lighter, modern background */
+            transition: margin-left 0.3s ease;
+            color: #333; /* Darker text for main content */
+        }
+
+        /* Sidebar Styling */
+        .sidebar {
+            width: 250px;
+            height: 100vh;
+            background: linear-gradient(135deg, #2c3e50, #34495e); /* Deep charcoal to dark blue */
+            color: white;
+            position: fixed;
+            left: 0;
+            top: 0;
+            overflow-x: hidden;
+            transition: width 0.3s ease, left 0.3s ease; /* Added left for mobile */
+            box-shadow: 3px 0 15px rgba(0, 0, 0, 0.15); /* More pronounced shadow */
+            z-index: 1000;
+        }
+
+        .sidebar.closed {
+            width: 70px;
+        }
+
+        /* Logo Container */
+        .logo-container {
+            padding: 20px;
+            text-align: center;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08); /* Softer border */
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+            height: 60px; /* Fixed height for consistency */
+        }
+
+        .logo-container img {
+            width: 35px; /* Slightly smaller logo */
+            height: 35px;
+            object-fit: contain;
+            filter: drop-shadow(0 0 5px rgba(255, 255, 255, 0.2)); /* Subtle glow */
+        }
+
+        .logo-text {
+            font-size: 20px; /* Slightly larger text */
+            font-weight: 600; /* Bolder */
+            margin-left: 12px; /* Adjusted margin */
+            opacity: 1;
+            transition: opacity 0.3s ease;
+            letter-spacing: 0.5px; /* Slight letter spacing */
+        }
+
+        .sidebar.closed .logo-text {
+            opacity: 0;
+            width: 0; /* Collapse text space */
+            overflow: hidden;
+        }
+
+        /* Navigation Links */
+        .nav-links {
+            padding: 15px 0;
+        }
+
+        .nav-item {
+            padding: 14px 20px; /* Increased padding */
+            display: flex;
+            align-items: center;
+            cursor: pointer;
+            transition: background-color 0.3s ease, color 0.3s ease;
+            white-space: nowrap;
+            position: relative; /* For potential active indicator */
+        }
+
+        .nav-item:hover {
+            background-color: rgba(52, 152, 219, 0.2); /* Blue tint on hover */
+            color: #3498db; /* Blue text on hover */
+        }
+
+        .nav-item i {
+            font-size: 19px; /* Slightly larger icons */
+            min-width: 45px; /* More space for icons */
+            text-align: center;
+            color: rgba(255, 255, 255, 0.8); /* Softer icon color */
+            transition: color 0.3s ease;
+        }
+
+        .nav-item:hover i {
+            color: #3498db; /* Blue icon on hover */
+        }
+
+        .nav-item span {
+            opacity: 1;
+            transition: opacity 0.3s ease, margin-left 0.3s ease;
+            margin-left: 10px; /* Space between icon and text */
+            font-weight: 500;
+        }
+
+        .sidebar.closed .nav-item span {
+            opacity: 0;
+            margin-left: 0;
+        }
+
+        /* Toggle Button */
+        .toggle-btn {
+            position: absolute;
+            bottom: 20px;
+            right: 15px;
+            background: rgba(255, 255, 255, 0.1); /* Subtle background */
+            border: none;
+            color: white;
+            font-size: 22px; /* Larger icon */
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%; /* Circular button */
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
+            transition: background-color 0.3s ease, transform 0.3s ease;
+        }
+
+        .toggle-btn:hover {
+            background-color: rgba(52, 152, 219, 0.5); /* Blue hover */
+        }
+
+        .toggle-btn i {
+            transition: transform 0.3s ease;
+        }
+
+        .sidebar.closed .toggle-btn i {
+            transform: rotate(180deg);
+        }
+
+        /* Main Content */
+        .main-content {
+            flex: 1;
+            padding: 30px; /* Increased padding */
+            margin-left: 250px;
+            transition: margin-left 0.3s ease;
+            min-height: 100vh;
+            background-color: #ecf0f1; /* Match body background */
+            color: #333;
+        }
+
+        .sidebar.closed + .main-content {
+            margin-left: 70px;
+        }
+
+        .main-content h1 {
+            color: #2c3e50; /* Dark heading */
+            margin-bottom: 15px;
+            font-size: 2em;
+        }
+
+        .main-content p {
+            line-height: 1.6;
+            color: #555;
+        }
+
+        /* Mobile Toggle Button */
+        .mobile-toggle {
+            display: none;
+            background: #2c3e50; /* Dark background */
+            color: white;
+            border: none;
+            font-size: 22px; /* Larger icon */
+            padding: 10px 15px;
+            cursor: pointer;
+            margin-bottom: 20px;
+            border-radius: 8px; /* Slightly more rounded */
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+            transition: background-color 0.3s ease;
+        }
+
+        .mobile-toggle:hover {
+            background-color: #34495e; /* Darker hover */
+        }
+
+        /* Media Queries for Responsiveness */
+        @media (max-width: 768px) {
+            .sidebar {
+                width: 250px;
+                left: -250px; /* Hidden by default on mobile */
+            }
+            
+            .sidebar.open {
+                left: 0; /* Slides in */
+            }
+            
+            .sidebar.closed { /* This state is primarily for desktop, but ensures it stays open if 'open' is applied */
+                left: 0;
+                width: 70px; /* If user closes it on mobile, it becomes mini */
+            }
+            
+            .main-content {
+                margin-left: 0; /* Main content takes full width */
+                padding-top: 80px; /* Make space for fixed mobile toggle */
+            }
+            
+            .mobile-toggle {
+                display: block;
+                position: fixed;
+                top: 15px; /* Adjusted position */
+                right: 15px; /* Adjusted position */
+                z-index: 1001;
+                background: rgba(44, 62, 80, 0.9); /* Slightly transparent */
+                border-radius: 50%; /* Circular button */
+                width: 50px;
+                height: 50px;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+            }
+        }
+
+        /* Animation for the toggle button */
+        @keyframes slideIn {
+            from {
+                transform: translateX(-10px);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        .sidebar.open .nav-item {
+            animation: slideIn 0.3s ease forwards;
+        }
+
+        .sidebar.open .nav-item:nth-child(n) {
+            animation-delay: calc(0.05s * var(--i)); /* Faster staggered animation */
+        }
+    </style>
+</head>
+<body>
+    <div class="sidebar">
+        <div class="logo-container">
+            <!-- Using a simple SVG or a more modern logo would be ideal here -->
+            <img src="data:image/png;base64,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" alt="Elevvo Logo" />
+            <span class="logo-text">Elevvo</span>
+        </div>
+        
+        <div class="nav-links">
+            <div class="nav-item" style="--i: 1;">
+                <i class="fas fa-home"></i>
+                <span>Dashboard</span>
+            </div>
+            <div class="nav-item" style="--i: 2;">
+                <i class="fas fa-chart-line"></i>
+                <span>Analytics</span>
+            </div>
+            <div class="nav-item" style="--i: 3;">
+                <i class="fas fa-envelope"></i>
+                <span>Messages</span>
+            </div>
+            <div class="nav-item" style="--i: 4;">
+                <i class="fas fa-cog"></i>
+                <span>Settings</span>
+            </div>
+            <div class="nav-item" style="--i: 5;">
+                <i class="fas fa-user"></i>
+                <span>Profile</span>
+            </div>
+        </div>
+        
+        <button class="toggle-btn">
+            <i class="fas fa-angle-left"></i>
+        </button>
+    </div>
+    
+    <div class="main-content">
+        <button class="mobile-toggle">
+            <i class="fas fa-bars"></i>
+        </button>
+        <h1>Building talent solving business problems</h1>
+        <p>Click the toggle button to collapse/expand the sidebar. On mobile, use the menu button in the top right corner.</p>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const sidebar = document.querySelector('.sidebar');
+            const toggleBtn = document.querySelector('.toggle-btn');
+            const mobileToggle = document.querySelector('.mobile-toggle');
+            
+            const toggleSidebar = () => {
+                sidebar.classList.toggle('closed');
+                // If on mobile and sidebar is open, ensure it closes when desktop toggle is used
+                if (window.innerWidth <= 768 && sidebar.classList.contains('open')) {
+                    sidebar.classList.remove('open');
+                }
+            };
+
+            const toggleMobileSidebar = () => {
+                sidebar.classList.toggle('open');
+                // When opening mobile sidebar, ensure it's not in 'closed' state (which is for desktop mini-mode)
+                if (sidebar.classList.contains('open')) {
+                    sidebar.classList.remove('closed');
+                }
+            };
+
+            toggleBtn.addEventListener('click', toggleSidebar);
+            mobileToggle.addEventListener('click', toggleMobileSidebar);
+            
+            // Handle resize to ensure correct state when switching between desktop/mobile views
+            window.addEventListener('resize', () => {
+                if (window.innerWidth > 768) {
+                    // On desktop, ensure mobile 'open' class is removed
+                    sidebar.classList.remove('open');
+                    // If it was closed on mobile, it should revert to default open on desktop
+                    // or maintain its 'closed' state if it was explicitly closed on desktop
+                    // This part might need more complex logic depending on desired behavior
+                } else {
+                    // On mobile, if it's not explicitly 'open', ensure it's hidden
+                    if (!sidebar.classList.contains('open')) {
+                        sidebar.classList.remove('closed'); // Remove desktop closed state
+                    }
+                }
+            });
+
+            // Initial check on load for mobile state
+            if (window.innerWidth <= 768) {
+                sidebar.classList.remove('closed'); // Ensure it starts hidden on mobile
+            }
+        });
+    </script>
+</body>
+</html>
